@@ -1,6 +1,6 @@
 name: Dependabot auto-merge
 on:
-  pull_request_target:
+  pull_request:
     branches: ['main']
     paths:
       - '**/package.json'
@@ -11,30 +11,37 @@ on:
       - synchronize
       - reopened
 
-permissions:
-  contents: read
+permissions: {}
 
 jobs:
   dependabot:
     runs-on: ubuntu-slim
-    if: github.actor == 'dependabot[bot]'
+    permissions:
+      contents: read
+    # Only run for PRs authored by Dependabot from this repository (never forks).
+    if: >-
+      github.event.pull_request.user.login == 'dependabot[bot]' &&
+      github.actor == 'dependabot[bot]' &&
+      github.event.pull_request.head.repo.full_name == github.repository
     steps:
-      - name: Verify Dependabot
-        run: |
-          if [[ "${{ github.event.sender.type }}" != "Bot" || "${{ github.event.sender.login }}" != "dependabot[bot]" ]]; then
-            echo "This PR is not from Dependabot."
-            exit 1
-          fi
+      # Fails if the PR is not a genuine Dependabot PR.
+      - name: Fetch Dependabot metadata
+        uses: dependabot/fetch-metadata@25dd0e34f4fe68f24cc83900b1fe3fe149efef98 # dependabot/fetch-metadata@v3.1.0
 
+      # Requires the private key to be stored as a Dependabot secret
+      # (Settings > Secrets and variables > Dependabot), because workflows
+      # triggered by Dependabot cannot read Actions secrets.
       - name: Generate GitHub App token
         id: app-token
         uses: actions/create-github-app-token@64ab729a6294000f5aa4a4bc0b73d1f32bc45510 # actions/create-github-app-token@v3.3.0
         with:
           client-id: ${{ vars.RELEASE_PLEASE_CLIENT_ID }}
           private-key: ${{ secrets.RELEASE_PLEASE_APP_PRIVATE_KEY }}
+          permission-contents: write
+          permission-pull-requests: write
 
       - name: Enable auto-merge for Dependabot PRs
         run: gh pr merge --auto --squash "$PR_URL"
         env:
-          PR_URL: ${{github.event.pull_request.html_url}}
-          GH_TOKEN: ${{steps.app-token.outputs.token}}
+          PR_URL: ${{ github.event.pull_request.html_url }}
+          GH_TOKEN: ${{ steps.app-token.outputs.token }}
