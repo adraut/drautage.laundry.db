@@ -24,10 +24,6 @@ jobs:
       github.actor == 'dependabot[bot]' &&
       github.event.pull_request.head.repo.full_name == github.repository
     steps:
-      # Fails if the PR is not a genuine Dependabot PR.
-      - name: Fetch Dependabot metadata
-        uses: dependabot/fetch-metadata@25dd0e34f4fe68f24cc83900b1fe3fe149efef98 # dependabot/fetch-metadata@v3.1.0
-
       # Requires the private key to be stored as a Dependabot secret
       # (Settings > Secrets and variables > Dependabot), because workflows
       # triggered by Dependabot cannot read Actions secrets.
