@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.3.2](https://github.com/adraut/drautage.laundry.db/compare/v2.3.1...v2.3.2) (2026-12-08)
+
+
+### Bug Fixes
+
+* **deps:** bump the prod-dependencies-minor group across 1 directory with 3 updates ([#789](https://github.com/adraut/drautage.laundry.db/issues/789)) ([47a7a87](https://github.com/adraut/drautage.laundry.db/commit/47a7a875fd32e0979f35cb0258878180c1dfa972))
+
 ## [2.3.1](https://github.com/adraut/drautage.laundry.db/compare/v2.3.0...v2.3.1) (2026-11-07)
 
 
